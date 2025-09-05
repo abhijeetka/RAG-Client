@@ -1,0 +1,6 @@
+.env
+**/deployment.yaml
+prompts.txt
+safe.py
+.idea
+__pycache__

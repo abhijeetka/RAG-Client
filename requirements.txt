@@ -1,0 +1,10 @@
+fastapi
+dotenv
+langgraph
+authlib
+langgraph-checkpoint-sqlite
+langchain_ollama
+uvicorn
+aiosqlite
+pymilvus
+langchain_openai
