@@ -1,3 +1,4 @@
+import json
 import os
 from collections import defaultdict
 
@@ -11,14 +12,13 @@ import sqlite3
 import ollama
 import math
 import uvicorn
-
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-
+from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver  # for production use postgresMemeory Saver
 from langgraph.store.memory import InMemoryStore
-from typing import Annotated, List, Literal, Optional, Dict, Any
+from typing import Annotated, List, Literal, Optional, Dict, Any, Union
 from pymilvus import (
     connections, utility, Collection, CollectionSchema, FieldSchema, DataType
 )
@@ -34,9 +34,11 @@ MILVUS_HOST = os.getenv("MILVUS_DB_HOST", "127.0.0.1")
 MILVUS_PORT = os.getenv("MILVUS_DB_PORT", "19530")
 MILVUS_CHILD_COLLECTION = os.getenv("MILVUS_CHILD_COLLECTION", "")
 MILVUS_PARENT_COLLECTION = os.getenv("MILVUS_PARENT_COLLECTION", "")
-MODEL_NAME = os.getenv("MODEL_NAME", "")
+MODEL_NAME = os.getenv("MODEL_NAME", "gpt-4o-mini")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
-
+DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
+DEFAULT_OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+USE_OPENAI = bool(os.getenv("OPENAI_API_KEY"))
 # ollama_client = ollama.Client(host=OLLAMA_URL)
 ollama_client = Client(
     host=OLLAMA_URL
@@ -49,6 +51,74 @@ except Exception as e:  # pragma: no cover
     raise RuntimeError(
         "Missing sqlite checkpoint saver. Please install: `pip install langgraph-checkpoint-sqlite`"
     ) from e
+
+DOC_RESPONSE_SCHEMA = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "DocResponse",
+        "strict": True,  # OpenAI strict mode
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "markdown": {
+                    "type": "string",
+                    "description": "Markdown only. Do not use HTML."
+                },
+                "images": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "url": {"type": "string"},
+                            "alt": {"type": "string"}
+                        },
+                        "required": ["url", "alt"]
+                    }
+                },
+                "metadata": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "title": {"type": "string"},
+                            "url": {"type": "string"}
+                        },
+                        "required": ["title", "url"]
+                    }
+                }
+            },
+            # IMPORTANT: strict mode expects that required includes EVERY property
+            "required": ["markdown", "images", "metadata"]
+        }
+    }
+}
+
+
+def make_chat_model(
+        model_name: Optional[str] = None,
+        *,
+        temperature: float = 0.0,
+        max_tokens: Optional[int] = None,
+):
+    """Return ChatOpenAI if OPENAI_API_KEY exists, else ChatOllama."""
+    if os.getenv("OPENAI_API_KEY"):
+        # For your langchain-openai version, `max_tokens` maps to completion tokens
+        return ChatOpenAI(
+            model=model_name or DEFAULT_OPENAI_MODEL,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+    else:
+        # Ollama ignores max_tokens; use num_predict if your build supports it
+        return ChatOllama(
+            model=model_name or DEFAULT_OLLAMA_MODEL,
+            base_url=OLLAMA_URL,
+            temperature=temperature,
+            # num_predict=max_tokens if max_tokens is not None else None,
+        )
 
 
 # -------------------------------
@@ -66,6 +136,7 @@ class DocResponse(BaseModel):
     markdown: str
     images: List[Dict[str, str]]
     metadata: List[Dict[str, str]]
+
 
 class ChatRequest(BaseModel):
     thread_id: str
@@ -391,6 +462,7 @@ def search_rerank_expand(
         "debug": {"initial_child_candidates": cand[:10]},
     }
 
+
 def combined_response(response: DocResponse) -> str:
     combined = []
     if response.markdown:
@@ -408,6 +480,27 @@ def combined_response(response: DocResponse) -> str:
             title = src.get("title", "")
             combined.append(f"- [{title}]({url}) \n")
     return "\n".join(combined).strip()
+
+
+def combined_response_openai(response) -> str:
+    combined = []
+    if response.get("markdown"):
+        combined.append(response.get("markdown"))
+    if response.get("images"):
+        combined.append("\n\n### Images:\n")
+        for img in response.get("images",):
+            alt_name = img.get("alt", "").strip() or ""
+            img_url = img.get("url", "").strip()
+            combined.append(f"![{alt_name}]({img_url})\n")
+    if response.get("metadata"):
+        combined.append("\n\n### Sources:\n")
+        for src in response.get("metadata"):
+            url = src.get("url", "")
+            title = src.get("title", "")
+            combined.append(f"- [{title}]({url}) \n")
+    return "\n".join(combined).strip()
+
+
 
 async def query_from_db(state: ChatState):
     messages = state['query']
@@ -436,7 +529,8 @@ async def query_from_db(state: ChatState):
     # embed the quer
 
     query_vec = embed_query_bge_m3(query_text)  # list of floats
-    llm = ChatOllama(model=MODEL_NAME, base_url=OLLAMA_URL)
+    #llm = ChatOllama(model=MODEL_NAME, base_url=OLLAMA_URL)
+    llm = make_chat_model(model_name=MODEL_NAME, temperature=0, max_tokens=32000)
 
     if messages and getattr(messages[-1], "type", None) == "human":
         chat_history_msgs = messages[:-1]
@@ -498,12 +592,29 @@ async def query_from_db(state: ChatState):
         images=filtered_data['images'],
         metadata=filtered_data['metadata']  # str
     )
-    structured_llm = llm.with_structured_output(DocResponse)
-    response = structured_llm.invoke(msgs)
-    response_text = response.markdown
-    combined_res = combined_response(response)
+    if USE_OPENAI:
+        structured_llm = ChatOpenAI(
+            model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+            temperature=0,
+            model_kwargs={"response_format": DOC_RESPONSE_SCHEMA},
+        )
+    else:
+        # fall back to the standard llm; parse JSON manually / with Pydantic
+        structured_llm = llm.with_structured_output(DocResponse)
 
-    print(f"Output from LLM: {combined_res}")
+    response = structured_llm.invoke(msgs)
+    print(f"Raw response from LLM: {response}")
+    if USE_OPENAI:
+        d = response.model_dump()
+        j_load = json.loads(d['content'])
+        print(f"Dump: {j_load}")
+        combined_str = combined_response_openai(j_load)
+        combined_res = combined_str
+        #combined_res = response.content
+    else:
+        combined_res = combined_response(response)
+        print(f"Output from LLM: {combined_res}")
+
     return {"response": combined_res, "query": [HumanMessage(content=query_text), AIMessage(content=combined_res)]}
 
 
