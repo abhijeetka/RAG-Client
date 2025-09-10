@@ -39,6 +39,7 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
 DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
 DEFAULT_OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 USE_OPENAI = bool(os.getenv("OPENAI_API_KEY"))
+MAX_QUERY_LENGTH: int = int(os.getenv("MAX_QUERY_LENGTH", 100))
 # ollama_client = ollama.Client(host=OLLAMA_URL)
 ollama_client = Client(
     host=OLLAMA_URL
@@ -126,9 +127,10 @@ def make_chat_model(
 # -------------------------------
 class ChatState(dict):  # TypedDict-like, but friendlier in FastAPI reloads
     query: Annotated[List[BaseMessage], add_messages]  # conversation history
-    online_info: str
+    meta: Dict
+    source: List[Dict[str, str]]  # list of {title,url}
+    images: List[Dict[str, str]]  # list of {url,alt}
     response: str  # running summary
-    route: Literal["chat", "workflow"]  # where we routed last
 
 
 # LLM Response class
@@ -488,7 +490,7 @@ def combined_response_openai(response) -> str:
         combined.append(response.get("markdown"))
     if response.get("images"):
         combined.append("\n\n### Images:\n")
-        for img in response.get("images",):
+        for img in response.get("images", ):
             alt_name = img.get("alt", "").strip() or ""
             img_url = img.get("url", "").strip()
             combined.append(f"![{alt_name}]({img_url})\n")
@@ -499,7 +501,6 @@ def combined_response_openai(response) -> str:
             title = src.get("title", "")
             combined.append(f"- [{title}]({url}) \n")
     return "\n".join(combined).strip()
-
 
 
 async def query_from_db(state: ChatState):
@@ -610,23 +611,81 @@ async def query_from_db(state: ChatState):
         print(f"Dump: {j_load}")
         combined_str = combined_response_openai(j_load)
         combined_res = combined_str
+        response_source = j_load.get("metadata", [])
+        response_images = j_load.get("images", [])
         #combined_res = response.content
     else:
         combined_res = combined_response(response)
+        response_source = response.metadata
+        response_images = response.images
         print(f"Output from LLM: {combined_res}")
 
-    return {"response": combined_res, "query": [HumanMessage(content=query_text), AIMessage(content=combined_res)]}
+    return {"response": combined_res, "source": response_source, "images": response_images,
+            "query": [HumanMessage(content=query_text), AIMessage(content=combined_res)]}
+
+
+async def guardrails_node(state: ChatState):
+    message = state['query'] if state['query'] else ""
+    user_query = ""
+    for msg in message:
+        if msg.type == "human":
+            user_query = msg.content
+    user_query_len = len(user_query)
+    print(f"Guard: user query is {user_query}")
+    print(f"Guard: user query length is {user_query_len}")
+    blocked = False
+    reason = ""
+
+    if user_query_len > MAX_QUERY_LENGTH:
+        blocked = True
+        reason = f"Query too long ({user_query_len} chars). Please limit to {MAX_QUERY_LENGTH} characters."
+    meta = dict(state.get("meta", {}))
+    meta.update({
+        "guard": {
+            "blocked": blocked,
+            "reason": reason
+        }
+    })
+    print(f"Guard result: blocked={blocked}, reason={reason}")
+    return {"meta": meta, "response": reason}
+
+
+async def validate_response(state: ChatState):
+    # Here you could add validation logic if needed
+    print(f"source : {state['source']}")
+    print(f"images : {state['images']}")
+    return state
+
+
+async def query_enhancer_node(state: ChatState):
+    # Here you could enhance or modify the query if needed
+    return state
+
+
+# conditonal routing after guard
+def route_after_guardrails(state: ChatState) -> str:
+    guard_info = state.get("meta", {}).get("guard", {})
+    if guard_info.get("blocked"):
+        return "blocked"
+    return "query_enhancer"
 
 
 # -------------------------------
 # Build the graph
 # -------------------------------
 workflow = StateGraph(ChatState)
-workflow.add_node("query", query_from_db)
+workflow.add_node("guardrails", guardrails_node)
+workflow.add_node("query_enhancer", query_enhancer_node)
+workflow.add_node("router", query_from_db)
+workflow.add_node("validate_response", validate_response)
 
-workflow.add_edge(START, "query")
-workflow.add_edge("query", END)
-
+workflow.add_edge(START, "guardrails")
+workflow.add_conditional_edges("guardrails", route_after_guardrails,
+                               {"query_enhancer": "query_enhancer", "blocked": END})
+workflow.add_edge("query_enhancer", "router")
+workflow.add_edge("router", "validate_response")
+workflow.add_edge("validate_response", END)
+#
 # -------------------------------
 # Persistence (SQLite checkpointer)
 # -------------------------------
