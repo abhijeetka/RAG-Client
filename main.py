@@ -1,5 +1,6 @@
 import json
 import os
+import pickle
 from collections import defaultdict
 
 from dotenv import load_dotenv
@@ -23,6 +24,7 @@ from pymilvus import (
     connections, utility, Collection, CollectionSchema, FieldSchema, DataType
 )
 from fastapi.middleware.cors import CORSMiddleware
+import requests
 
 DIM = 1024  # bge-m3
 
@@ -40,6 +42,7 @@ DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
 DEFAULT_OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 USE_OPENAI = bool(os.getenv("OPENAI_API_KEY"))
 MAX_QUERY_LENGTH: int = int(os.getenv("MAX_QUERY_LENGTH", 100))
+
 # ollama_client = ollama.Client(host=OLLAMA_URL)
 ollama_client = Client(
     host=OLLAMA_URL
@@ -176,10 +179,6 @@ def db_connection():
     utility.wait_for_loading_complete(MILVUS_CHILD_COLLECTION)
 
     return parent_collection, child_collection
-
-
-async def say_hello(state: ChatState):
-    return {"response": "Hello! How can I assist you today?"}
 
 
 def l2_norm(v: List[float]) -> List[float]:
@@ -503,6 +502,70 @@ def combined_response_openai(response) -> str:
     return "\n".join(combined).strip()
 
 
+# Load parent titles for query enhancement
+def load_parent_titles():
+    """Load parent titles from pickle file for query enhancement."""
+    try:
+        with open("parent_titles.pkl", "rb") as f:
+            return pickle.load(f)
+    except Exception as e:
+        print(f"Warning: Could not load parent_titles.pkl: {e}")
+        return []
+
+
+# Cache the parent titles
+PARENT_TITLES = load_parent_titles()
+
+
+async def enhance_query_with_ai(query: str, titles: list) -> str:
+    """Use AI to enhance user query by fixing typos and adding relevant context from page titles."""
+    if not query.strip() or not titles:
+        return query
+
+    # Create a prompt for the AI to enhance the query
+    titles_text = "\n".join([f"- {title}" for title in titles])  # Limit to first 50 titles
+
+    enhancement_prompt = f"""
+            You are a query enhancement assistant. Your task is to improve user queries for better search results.
+
+            Available page titles from the knowledge base:
+            {titles_text}
+
+            User query: "{query}"
+
+            Please enhance this query by:
+            1. Fixing any typos or spelling errors.
+            2. REMOVE "Calibo accelerate" from the query.
+            3. NOTE: "Product" and "Product Portfolio" are two different things.DO NOT ADD "portfolio" to query if not mentioned.
+
+            Return ONLY the enhanced query, nothing else. If no enhancement is needed, return the original query.
+
+            Enhanced query:
+        """
+
+    try:
+        # Use the same LLM as the main application
+        llm = make_chat_model(temperature=0.1, max_tokens=200)
+
+        # Get the enhanced query from AI
+        response = llm.invoke(enhancement_prompt)
+        enhanced_query = response.content.strip()
+
+        # Remove any quotes if the AI wrapped the response
+        if enhanced_query.startswith('"') and enhanced_query.endswith('"'):
+            enhanced_query = enhanced_query[1:-1]
+
+        print(f"AI Query Enhancement:")
+        print(f"  Original: '{query}'")
+        print(f"  Enhanced: '{enhanced_query}'")
+
+        return enhanced_query
+
+    except Exception as e:
+        print(f"Error in AI query enhancement: {e}")
+        return query
+
+
 async def query_from_db(state: ChatState):
     messages = state['query']
     parent_collection, child_collection = db_connection()
@@ -631,8 +694,8 @@ async def guardrails_node(state: ChatState):
         if msg.type == "human":
             user_query = msg.content
     user_query_len = len(user_query)
-    print(f"Guard: user query is {user_query}")
-    print(f"Guard: user query length is {user_query_len}")
+    print(f"Guardrails: user query is {user_query}")
+    print(f"Guardrails: user query length is {user_query_len}")
     blocked = False
     reason = ""
 
@@ -646,20 +709,110 @@ async def guardrails_node(state: ChatState):
             "reason": reason
         }
     })
-    print(f"Guard result: blocked={blocked}, reason={reason}")
+    print(f"Guardrails result: blocked={blocked}, reason={reason}")
     return {"meta": meta, "response": reason}
+
+
+def get_status_url(url: str, timeout: float = 5.0) -> bool:
+    try:
+        response = requests.head(url, timeout=timeout)
+        return response.status_code == 200
+    except requests.RequestException as e:
+        print(f"Error checking URL {url}: {e}")
+        return False
 
 
 async def validate_response(state: ChatState):
     # Here you could add validation logic if needed
+    # Validate Source
+    source_valid, image_valid = True, True
+    meta = dict(state.get("meta", {}))
+    provided_sources = state['source']
+    provided_images = state['images']
+
+    for source in provided_sources:
+        url = source.get("url")
+        if url:
+            is_valid = get_status_url(url)
+            print(f"Validating source URL {url}: {'Valid' if is_valid else 'Invalid'}")
+            if not is_valid:
+                source_valid = False
+        else:
+            print("Source missing URL")
+    for image in provided_images:
+        url = image.get("url")
+        if url:
+            is_valid = get_status_url(url)
+            print(f"Validating image URL {url}: {'Valid' if is_valid else 'Invalid'}")
+            if not is_valid:
+                image_valid = False
+        else:
+            print("Image missing URL")
+
+    # Validate Images
+    # Validate Response against source data
     print(f"source : {state['source']}")
     print(f"images : {state['images']}")
-    return state
+    if not source_valid or not image_valid:
+        state['response'] = "I don't know based on the provided documentation."
+        # Update meta to track enhancement
+        meta.update({
+            "validation": {
+                "source_valid": source_valid,
+                "image_valid": image_valid,
+                "response_valid": False,
+                "reason": "Hallucination detected"
+            }
+        })
+    return {'response': "I don't know based on the provided documentation.",
+            'meta': meta
+    }
 
 
 async def query_enhancer_node(state: ChatState):
-    # Here you could enhance or modify the query if needed
-    return state
+    """Use AI to enhance user query by fixing typos and adding relevant context from page titles."""
+    messages = state['query'] if state['query'] else ""
+    user_query = ""
+
+    # Extract the latest user message
+    for msg in messages:
+        if msg.type == "human":
+            user_query = msg.content
+
+    # Use AI to enhance the query
+    enhanced_query = await enhance_query_with_ai(user_query, PARENT_TITLES)
+
+    # If no enhancement was made, return original state
+    if enhanced_query == user_query:
+        print("No query enhancement needed")
+        return state
+
+    # Update the state with the enhanced query
+    enhanced_messages = []
+    for msg in messages:
+        if msg.type == "human" and msg.content == user_query:
+            # Replace the original query with enhanced version
+            enhanced_messages.append(HumanMessage(content=enhanced_query))
+        else:
+            enhanced_messages.append(msg)
+
+    # Update meta to track enhancement
+    meta = dict(state.get("meta", {}))
+    meta.update({
+        "query_enhancement": {
+            "original_query": user_query,
+            "enhanced_query": enhanced_query,
+            "enhanced": True,
+            "enhancement_method": "ai_powered"
+        }
+    })
+
+    print(f"Query enhancement completed. Original: '{user_query}' -> Enhanced: '{enhanced_query}'")
+
+    return {
+        "query": enhanced_messages,
+        "meta": meta
+    }
 
 
 # conditonal routing after guard

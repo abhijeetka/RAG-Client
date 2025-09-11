@@ -8,3 +8,4 @@ uvicorn
 aiosqlite
 pymilvus
 langchain_openai
+requests
