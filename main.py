@@ -628,10 +628,10 @@ async def query_from_db(state: ChatState):
                 }}
 
                 Prohibited behaviors:
-                - No outside knowledge, no assumptions, no invented numbers or steps, images and sources.
-                - Do not output any URL that is not in "Metadata and resources".
-                - Do not output any image URL that is not in "Image Catalog".
-                - Do not make up image alt text; use the alt text provided in the catalog.
+                - NO OUTSIDE KNOWLEDGE, NO ASSUMPTIONS, NO INVENTED NUMBERS OR STEPS, IMAGES AND SOURCES.
+                - DO NOT OUTPUT ANY URL THAT IS NOT IN "METADATA AND RESOURCES".
+                - DO NOT OUTPUT ANY IMAGE URL THAT IS NOT IN "IMAGE CATALOG".
+                - DO NOT MAKE UP IMAGE ALT TEXT; USE THE ALT TEXT PROVIDED IN THE CATALOG.
         """
         ),
         MessagesPlaceholder("chat_history"),
@@ -722,7 +722,7 @@ def get_status_url(url: str, timeout: float = 5.0) -> bool:
         return False
 
 
-async def validate_response(state: ChatState):
+async def validate_response_node(state: ChatState):
     # Here you could add validation logic if needed
     # Validate Source
     source_valid, image_valid = True, True
@@ -764,9 +764,19 @@ async def validate_response(state: ChatState):
                 "reason": "Hallucination detected"
             }
         })
-    return {'response': "I don't know based on the provided documentation.",
-            'meta': meta
-    }
+        return {'response': "I don't know based on the provided documentation.",
+                'meta': meta
+        }
+    else:
+        meta.update({
+            "validation": {
+                "source_valid": source_valid,
+                "image_valid": image_valid,
+                "response_valid": True,
+                "reason": "Response validated successfully"
+            }
+        })
+        return {'meta': meta}
 
 
 async def query_enhancer_node(state: ChatState):
@@ -830,7 +840,7 @@ workflow = StateGraph(ChatState)
 workflow.add_node("guardrails", guardrails_node)
 workflow.add_node("query_enhancer", query_enhancer_node)
 workflow.add_node("router", query_from_db)
-workflow.add_node("validate_response", validate_response)
+workflow.add_node("validate_response", validate_response_node)
 
 workflow.add_edge(START, "guardrails")
 workflow.add_conditional_edges("guardrails", route_after_guardrails,
