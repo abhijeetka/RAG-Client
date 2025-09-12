@@ -1,0 +1,709 @@
+Query: How to create a product ?
+OpenAI:
+    ### Create or Edit a Product
+
+    Before you begin creating a product you must be familiar with some of the following concepts:
+    - About Product Lines, Products, Releases, Features
+    - Phases of a Product
+    You can create a new product or edit an existing one.
+
+    #### How do I create a product?
+    1. Log on to the Calibo Accelerate platform, navigate to Product and click + New Product.
+    2. On the New Product screen, click Get Started on Productization.
+    3. Enter the following details:
+       - **Product Portfolio***: Select the product Portfolio with which you want to associate the product. You can also create a new product portfolio.
+       - **Name***: Provide a name for the product.
+       - **Public**: When the toggle is disabled, the product portfolio is private. If you have a tenant admin role, you can view a private product portfolio. When the toggle is enabled, the product portfolio is publicly available, and can be viewed by a user with any role.
+       - **Phases***: Select the required phases in the product. See Phases of a Product.
+       - **Description***: Provide a description for the product.
+       - **Business Groups***: Select a business group with which you want to associate the product.
+       - **Custom Fields + Add More**: Provide data in the additional fields that you want to associate with the product. The custom fields may be specific to the product, business group or organization. You can add additional custom fields if required.
+    4. Click Create.
+
+    #### How do I edit a product?
+    1. Log on to the Calibo Accelerate platform, navigate to Products.
+    2. Select the product that you want to edit, click the ellipsis (...) and then click View Details or Edit.
+    3. Edit the required fields from the table above.
+
+    If you have added a new custom field and have not entered the value for it, then the Custom Fields tab is highlighted in red color and a message is displayed for the particular field.
+    After you have created a product by providing the basic information, you can provide the additional details related to the product.
+
+ollama:
+    ### Create or Edit a Product
+    Before you begin creating a product you must be familiar with some of the following concepts:
+    - About Product Lines, Products, Releases, Features
+    - Phases of a Product
+    You can create a new product or edit an existing one.
+
+    ### How do I create a product?
+    1. Log on to the Calibo Accelerate platform, navigate to Product and click + New Product.
+    2. On the New Product screen, click Get Started on Productization.
+    3. Enter the following details:
+      - Product Portfolio* Select the product Portfolio with which you want to associate the product. You can also create a new product portfolio.
+      - Name* Provide a name for the product.
+      - Public When the toggle is disabled, the product portfolio is private. If you have a tenant admin role, you can view a private product portfolio. When the toggle is enabled, the product portfolio is publicly available, and can be viewed by a user with any role.
+      - Phases* Select the required phases in the product. See Phases of a Product.
+      - Description* Provide a description for the product.
+      - Business Groups* Select a business group with which you want to associate the product.
+      - Custom Fields + Add More Provide data in the additional fields that you want to associate with the product. The custom fields may be specific to the product, business group or organization. You can add additional custom fields if required. The fields are set from Custom Fields Settings.
+
+    4. Click Create.
+
+    ### How do I edit a product?
+    1. Log on to the Calibo Accelerate platform, navigate to Products.
+    2. Select the product that you want to edit, click the ellipsis (...) and then click View Details or Edit.
+    3. Edit the required fields from the table above.
+    If you have added a new custom field and have not entered the value for it, then the Custom Fields tab is highlighted in red color and a message is displayed for the particular field.
+
+    ### What's next? Create Product - Additional Details
+
+
+    ### Images:
+
+    ![Closed](https://help.calibo.com/lazsa/Skins/Default/Stylesheets/Images/transparent.gif)
+
+    ### Sources:
+
+    - [Create or Edit a Product](https://help.calibo.com/lazsa/content/portfolio%20and%20product/create_edit_product.htm)
+
+
+Query: How to create a feature?
+OpenAI:
+    ### Create or Edit a Feature
+
+    Before you begin creating a feature, you must be familiar with some of the following concepts:
+    - About Features, Products, Releases, Product Lines
+    - Phases of a Feature
+    You can create a new feature or edit an existing one.
+
+    #### How do I create a feature?
+    1. Log on to the Calibo Accelerate platform, navigate to Features and click + New Feature.
+    2. On the New Feature screen, click Get Started on Featureization.
+    3. Enter the following details:
+       - **Feature Portfolio***: Select the feature Portfolio with which you want to associate the feature. You can also create a new feature portfolio.
+       - **Name***: Provide a name for the feature.
+       - **Public**: When the toggle is disabled, the feature portfolio is private. If you have a tenant admin role, you can view a private feature portfolio. When the toggle is enabled, the feature portfolio is publicly available, and can be viewed by a user with any role.
+       - **Phases***: Select the required phases in the feature. See Phases of a Feature.
+       - **Description***: Provide a description for the feature.
+       - **Business Groups***: Select a business group with which you want to associate the feature.
+       - **Custom Fields + Add More**: Provide data in the additional fields that you want to associate with the feature. The custom fields may be specific to the feature, business group or organization. You can add additional custom fields if required.
+    4. Click Create.
+
+    #### How do I edit a feature?
+    1. Log on to the Calibo Accelerate platform, navigate to Features.
+    2. Select the feature that you want to edit, click the ellipsis (...) and then click View Details or Edit.
+    3. Edit the required fields from the table above.
+
+    If you have added a new custom field and have not entered the value for it, then the Custom Fields tab is highlighted in red color and a message is displayed for the particular field.
+    After you have created a feature by providing the basic information, you can provide the additional details related to the feature.
+
+
+ollama:
+    ### Images:
+
+    ![Closed](https://help.calibo.com/lazsa/Skins/Default/Stylesheets/Images/transparent.gif)
+
+
+
+    ### Sources:
+
+    - [Create or Edit a Product](https://help.calibo.com/lazsa/content/portfolio%20and%20product/create_edit_product.htm)
+
+Query: What are different Phases of a Product ?
+OpenAI:
+    ### Phases of a Product
+
+    The life cycle of a product in the Calibo Accelerate platform is divided into important phases. The phases allow the business and technology teams to seamlessly integrate, execute and monitor the progress of various concurrent products. The phases of a product life cycle are as follows:
+
+    - **Define**
+      Define your business use case with detailed customer requirements. Add tags or additional attributes and values as required. You can group your product based on the tags. After the requirement is defined, add the epics, features and stories to the JIRA project.
+
+    - **Design**
+      Create or upload artifacts associated with the product like UI mockups, product architecture diagrams and share them at a central location. You can also initiate approval workflows for the design documents to ensure that they are approved when the developers pick them up for coding.
+
+    - **Develop**
+      Choose the type of application that you want to create - web application, data analytics application and so on. Select the technology stack according to the type of application you are developing. Do the coding in an IDE of your choice. Deploy your code in a Kubernetes cluster or Docker container using the type of instance based on your requirement.
+
+    - **Deploy**
+      Create the deployment workflow, add and configure deployment stages Dev - QA - Preprod - UAT - Prod and promote code through various deployment stages – Dev > QA > UAT > Prod with a single click.
+
+
+Ollama:
+    Phases of a Product
+    The life cycle of a product in the Calibo Accelerate platform is divided into important phases. The phases allow the business and technology teams to seamlessly integrate, execute and monitor the progress of various concurrent products.
+
+    H1: Phases of a Product
+
+    * Define
+    Define your business use case with detailed customer requirements. Add tags or additional attributes and values as required. You can group your product based on the tags. After the requirement is defined, add the epics, features and stories to the JIRA project.
+
+    * Design
+    Create or upload artifacts associated with the product like UI mockups, product architecture diagrams and share them at a central location. You can also initiate approval workflows for the design documents to ensure that they are approved when the developers pick them up for coding.
+
+    * Develop
+    Choose the type of application that you want to create - web application, data analytics application and so on. Select the technology stack according to the type of application you are developing. Do the coding in an IDE of your choice. Deploy your code in a Kubernetes cluster or Docker container using the type of instance based on your requirement.
+
+    * Deploy
+    Create the deployment workflow, add and configure deployment stages Dev - QA - Preprod - UAT - Prod and promote code through various deployment stages – Dev > QA > UAT > Prod with a single click. What's next? Define
+
+
+    ### Images:
+
+    ![](https://help.calibo.com/lazsa/Skins/Default/Stylesheets/Images/transparent.gif)
+
+    ### Sources:
+
+    - [Phases of a Product](https://help.calibo.com/lazsa/content/portfolio%20and%20product/phases_of_a_product.htm)
+
+
+Query: How to configure SonarQube Cloud connection Details?
+OpenAI:
+    I don\'t know based on the provided documentation.
+
+Ollama:
+    Configure dbt Cloud Connection Details
+
+    _Source_: https://help.calibo.com/lazsa/content/configuration/configure%20dbt%20cloud%20connection%20details.htm
+
+    H1: Configure dbt Cloud Connection Details
+    dbt Cloud is a managed platform that provides a user-friendly, cloud-based interface for data teams to develop, test, and deploy data transformation SQL code. It offers features like a web-based IDE, built-in Git integration for version control, and job scheduling.
+    The Calibo Accelerate Platform supports dbt Cloud for custom transformation pipelines. You can import your existing projects into the platform and create and run a new job or run an existing job.
+
+    H2: Configuring dbt Cloud connection details
+    1. Sign in to the Calibo Accelerate platform and click Configuration in the left navigation pane.
+    2. On the Platform Setup screen, on the Cloud Platform, Tools & Technologies tile, click Configure.
+    3. On the Cloud Platform, Tools & Technologies screen, in the Data Integration and Data Transformation section, click Configure.
+    (After you save your first connection details in this section, you see the Modify button here.)
+    4. On the dbt Cloud screen, do the following:
+    1. In the Details section, provide the following details:
+    Field Description
+    --- ---
+    Name Give a unique name to your dbt Cloud configuration. This name is used to save and identify your specific dbt Cloud connection details within the Calibo Accelerate platform.
+    Description Provide a brief description that helps you identify the purpose or context of this dbt Cloud configuration.
+    2. In the configuration section provide the following details:
+    Field Description
+    --- ---
+    Account ID Provide the account ID for dbt Cloud.
+    Base URL Provide the base URL for dbt Cloud.
+    3. Depending on how you want to retrieve the credentials to connect to dbt Cloud, do one of the following:
+    Field Description
+    --- ---
+    Connect using Calibo Accelerate Orchestrator Agent Enable this option to resolve your dbt credentials within your private network via Calibo Accelerate Orchestrator Agent without sharing them with the Calibo Accelerate platform.
+    - If the Cloud Service Provider is AWS , then provide the following details:
+    - Select the Calibo Accelerate Orchestrator Agent for AWS.
+    - Secret Name - provide the name with which the secret is stored in AWS Secrets Manager.
+    - dbt API Token Secret
+    - If the Cloud Service Provider is Azure, then provide the following details:
+    - Select the Calibo Accelerate Orchestrator Agent for Azure
+    - Vault Name - provide the name of the vault where the secret is stored in Azure Key Vault.
+    - dbt API Token Secret
+    Test Connection Click Test Connection to verify the provided details and ensure that the Calibo Accelerate platform is able to successfully connect to the configured dbt Cloud instance.
+    4. In the Configuration section, do the following:
+    - Existing DBT Projects - select the existing dbt projects that you want to import.
+    - Click Add. The selected projects are listed under Imported Projects.
+    5. Secure configuration details with a password
+    To password-protect your Snowpark connection details, turn on this toggle, enter a password, and then retype it to confirm. This is optional but recommended. When you share the connection details with multiple users, password protection helps you ensure authorized access to the connection details.
+    6. Click Save Configuration. You can see the configuration listed on the Data Integration and Data Transformation screen. What's next? Data Transformation using dbt Cloud
+    --- ---
+    How may I help you?
+    --- ---
+
+
+    ### Images:
+
+    ![](https://help.calibo.com/lazsa/content/resources/images/data%20pipeline%20studio/snowpark%20data%20integration%20and%20data%20transformation.png)
+
+
+
+    ### Sources:
+
+    - [Configure dbt Cloud Connection Details](https://help.calibo.com/lazsa/content/configuration/configure%20dbt%20cloud%20connection%20details.htm)
+
+Query: How to delete Orchestrator Agent?
+OpenAI:
+    ### Deleting Calibo Accelerate Orchestrator Agent
+
+    To delete an active Orchestrator Agent, you must delete the agent details from the Calibo Accelerate platform interface and all the configuration files including the client certificate from your Calibo Accelerate account. Also, you must delete the Orchestrator deployment from your cloud account. For this, follow these steps:
+
+    1. Run the following commands on your Kubernetes cluster where you have deployed the agent.
+    2. To delete the Agent from the Calibo Accelerate platform interface, click the ellipsis (...), and then click Delete.
+
+    https://help.calibo.com/lazsa/content/lazsa%20orchestrator%20agent/deleting_calibo_accelerate_orchestrator_agent.htm
+
+ollama:
+    Deleting Calibo Accelerate Orchestrator Agent
+
+    _Source_: https://help.calibo.com/lazsa/content/lazsa%20orchestrator%20agent/deleting_calibo_accelerate_orchestrator_agent.htm
+
+    H1: Deleting Calibo Accelerate Orchestrator Agent
+    To delete an active Orchestrator Agent, you must delete the agent details from the Calibo Accelerate platform interface and all the configuration files including the client certificate from your Calibo Accelerate account. Also, you must delete the Orchestrator deployment from your cloud account. For this, follow these steps:
+    1. Run the following commands on your Kubernetes cluster where you have deployed the agent.
+    2. To delete the Agent from theCalibo Accelerate platform interface, click the ellipsis (...), and then click Delete
+
+    What's next? Installing Calibo Accelerate Orchestrator Agent
+    --- ---
+    How may I help you?
+    --- ---
+
+    ### Images:
+
+    ![Delete Orchestrator Agent](https://help.calibo.com/lazsa/Skins/Default/Stylesheets/Images/transparent.gif)
+
+    ### Sources:
+
+    - [Deleting Calibo Accelerate Orchestrator Agent](https://help.calibo.com/lazsa/content/lazsa%20orchestrator%20agent/deleting_calibo_accelerate_orchestrator_agent.htm)
+
+
+QUERY: How to configure Jenkins Connection Details?
+OpenAI:
+    ### Configuring Jenkins Connection Details
+
+    Before you configure the connection details of your Jenkins account in the Calibo Accelerate platform, ensure that you have completed the following prerequisites:
+
+    #### Prerequisites and Required Permissions
+    - The Jenkins user must have administrative privileges.
+    - The Jenkins user must have permission to copy SSH keys to the Jenkins server and agents.
+
+    #### Required Permissions
+    The following table contains the details of the user inputs required in the Calibo Accelerate platform and the required permissions to process the inputs.
+
+    | User Input required in Calibo Accelerate | Required Permissions |
+    |------------------------------------------|---------------------|
+    | URL                                     |                     |
+    | Admin Username                           |                     |
+    | Token                                    |                     |
+    | Write Job                                |                     |
+    | Create Folder                            |                     |
+    | Create Job                               |                     |
+    | Configure Job                            |                     |
+    | Delete Job                               |                     |
+    | Read Job                                 |                     |
+    | Discover Job                             |                     |
+    | Credentials                              |                     |
+    | Create Credentials                       |                     |
+    | Update Credentials                       |                     |
+    | View Credentials                         |                     |
+    | Jenkins                                  | Overall Read        |
+    | Agent                                    | Discover Agent      |
+    |                                          | Connect             |
+    | View                                     | Read                |
+    |                                          | Delete              |
+    |                                          | Create              |
+    |                                          | Configure           |
+    | SCM                                      | Tag                 |
+    | Matrix                                   | View                |
+    | User Permissions (If Matrix authentication is enabled) | Create user permissions |
+    |                                          | Update user permissions |
+    |                                          | View permissions    |
+
+    #### Required Software / Plugins / Slave Tokens Software
+    - Python: 3
+    - Java: 1.8
+    - Git: 2.3 or later
+    - jq: 1.5 or later
+    - Unzip: 4.0 or later
+    - GCC: 13.0 or later
+    - Maven:3.3 or later
+    - Docker: 19.0.0 or later
+    - Helm:3
+    - Node.js:16
+    - Terraform: 1.0 or later
+
+    #### Configuring Jenkins Connection
+    To automate the continuous building, testing, and deployment of your apps through Jenkins from within the Calibo Accelerate platform, you must provide the connection details of your active Jenkins user account as explained in the following steps:
+
+    1. Sign in to the Calibo Accelerate platform and click **Configuration** in the left navigation pane.
+    2. On the Platform Setup screen, on the **Cloud Platform, Tools & Technologies** tile, click **Configure**.
+    3. On the Cloud Platform, Tools & Technologies screen, in the **DevOps CI/CD Pipeline Configuration** section, click **Configure**.
+    4. On the DevOps CI/CD Pipeline Configuration screen, click the **Jenkins** tile to configure the connection details of your active Jenkins user account.
+    5. To save the connection properties of your Jenkins account, provide the following details:
+       - **Configuration Name**: Give a local name to your configuration. Your Jenkins server connection details are saved by this name in the Calibo Accelerate platform.
+       - **Jenkins URL**: Provide your Jenkins server URL.
+       - Depending on how you want your Jenkins credentials to be managed, do one of the following:
+         - **Connect using Calibo Accelerate Orchestrator Agent**: Turn on this toggle to use Calibo Accelerate Orchestrator Agent to programmatically resolve the Jenkins credentials stored in your secrets management tool within your private network and to establish communication with the Jenkins instance.
+         - **Select Secret Manager**: If you don\'t use the Calibo Accelerate Orchestrator Agent, you can directly provide your Jenkins username and password or authentication token in the configuration, or retrieve it programmatically from a secrets management tool of your choice.
+    6. Add Jenkins jobs to run from Calibo Accelerate: You can trigger your existing Jenkins job builds, pass parameters, and retrieve job status and results from within the Calibo Accelerate platform.
+    7. Secure configuration details with a password: To password-protect your Jenkins account connection details, enable the Secure configuration details with a password option, enter a password, and then retype it to confirm.
+    8. Test Connection: Click **Test Connection** to check if you can connect to the configured Jenkins server successfully.
+    9. After you save and activate the configured connection details, you can see your saved configuration listed in the DevOps CI/CD Pipeline Configuration section on the Cloud Platform, Tools & Technologies screen.
+
+    With this, your Jenkins connection details are successfully configured in the Calibo Accelerate platform. Now, you may want to configure the connection details of other tools involved in your PDLC.
+
+Ollama:
+    Configure Jenkins Connection Details
+
+    _Source_: https://help.calibo.com/lazsa/content/configuration/jenkins_configuration.htm
+
+    H1: Configuring Jenkins Connection Details
+
+    * Connect using Calibo Accelerate Orchestrator Agent
+
+    1. Sign in to the Calibo Accelerate platform and click Configuration in the left navigation pane.
+    2. On the Platform Setup screen, on the Cloud Platform, Tools & Technologies tile, click Configure.
+    3. On the Cloud Platform, Tools & Technologies screen, in the DevOps CI/CD Pipeline Configuration section, click Configure.
+
+    (After you save connection details for at least one Jenkins user account, you see the Modify button here.)
+    4. On the DevOps CI/CD Pipeline Configuration screen, click the Jenkins tile to configure the connection details of your active Jenkins user account.
+    5. To save the connection properties of your Jenkins account, provide the following details:
+
+    1. Configuration Name : Give a local name to your configuration. Your Jenkins server connection details are saved by this name in the Calibo Accelerate platform.
+    2. Jenkins URL : Provide your Jenkins server URL.
+    3. Depending on how you want to retrieve the credentials to connect to Jenkins, do one of the following:
+
+    * Select Calibo Accelerate and type your Jenkins account username and password or API token. In this case, your Jenkins user credentials are securely stored in the Calibo-managed secrets store.
+    * Select AWS Secrets Manager. In the Secrets Management Tool dropdown list, the AWS Secrets Manager configurations that you save and activate in the Secret Management section on the Cloud Platform, Tools & Technologies screen are listed for selection. Select your desired secrets management tool configuration. Provide the secret name, username key, and the password or token key for the Calibo Accelerate platform to retrieve the secrets for your Jenkins account.
+    * Select Azure Key Vault. In the Vault Configuration dropdown list, the Azure Key Vault configurations that you save and activate in the Secret Management section on the Cloud Platform, Tools & Technologies screen are listed for selection. Select your desired secrets management tool configuration. Provide the vault name, username secret, and password or token secret for the Calibo Accelerate platform to retrieve the credential values.
+
+    4. Add Jenkins jobs to run from Calibo Accelerate
+    You can trigger your existing Jenkins job builds, pass parameters, and retrieve job status and results from within the Calibo Accelerate platform. Simply turn on the Add Jenkins jobs to run from Calibo Accelerate toggle and add your Jenkins job details and the required parameters in this section.
+
+    5. Secure configuration details with a password
+    To password-protect your Jenkins connection details, enable the Secure configuration details with a password option, enter a password, and then retype it to confirm.
+
+    6. Test Connection
+    Click Test Connection to check if you can connect to the configured Jenkins server successfully.
+
+    7. After you save and activate the configured connection details, you can see your saved configuration listed in the DevOps CI/CD Pipeline Configuration section on the Cloud Platform, Tools & Technologies screen.
+
+    What's next? Configure Kubernetes Cluster Connection Details
+    --- ---
+    How may I help you?
+    --- ---
+
+
+    ### Images:
+
+    ![Delete](https://help.calibo.com/lazsa/Skins/Default/Stylesheets/Images/transparent.gif)
+
+
+
+    ### Sources:
+
+    - [Configuring Jenkins Connection Details](https://help.calibo.com/lazsa/content/configuration/jenkins_configuration.htm)
+
+
+Query: How to configure Jfrog Artifactory Connection Details
+OpenAI:
+    ### Configuring JFrog Artifactory Connection Details
+
+    JFrog Artifactory is a repository manager for hosting, managing, and distributing binaries and artifacts that you require throughout your software development life cycle. The Calibo Accelerate platform supports your use of JFrog Artifactory. To save the connection properties of your JFrog account, provide the following details:
+
+    #### Prerequisites
+    - You must have JFrog Artifactory 7.x or later.
+
+    #### Required Permissions
+    The following table contains the user inputs required in the Calibo Accelerate platform and the required permissions to process the inputs.
+
+    | User Input required in Calibo Accelerate | Required Permissions |
+    |------------------------------------------|---------------------|
+    | URL                                     |                     |
+    | Admin Username                           |                     |
+    | Token                                    | Write To create/ update repository |
+
+    #### Steps to Configure JFrog Artifactory Connection
+    1. Sign in to the Calibo Accelerate platform and click **Configuration** in the left navigation pane.
+    2. On the Platform Setup screen, on the **Cloud Platform, Tools & Technologies** tile, click **Configure**.
+    3. On the Cloud Platform, Tools & Technologies screen, in the **Artifactory Management** section, click **Configure**.
+    4. On the Artifactory Management screen, click the **JFrog** tile to configure the connection properties of your active JFrog account.
+    5. To save the connection properties of your JFrog account, provide the following details:
+       - **Configuration Name**: Give a local name to your configuration. Your JFrog Artifactory connection details are saved by this name in the Calibo Accelerate platform.
+       - **Base URL**: Provide your JFrog Artifactory server URL.
+       - Depending on how you want your JFrog Artifactory credentials to be managed, do one of the following:
+         - **Connect using Calibo Accelerate Orchestrator Agent**: Turn on this toggle to use Calibo Accelerate Orchestrator Agent to programmatically resolve the JFrog Artifactory credentials stored in your secrets management tool within your private network and to establish communication with the JFrog Artifactory instance. In the Calibo Accelerate Orchestrator Agent dropdown list, all your configured agents are displayed. Select the one you want to use to connect to your JFrog Artifactory instance.
+         - **Select Secret Manager**: In the Select Secret Manager section, do one of the following:
+           - Select Calibo Accelerate and type your JFrog Artifactory account username and access or identity token. In this case, the user credentials are securely stored in the secrets store managed by the Calibo Accelerate platform.
+           - For AWS cloud environment, select AWS Secrets Manager. In the Secrets Management Tool dropdown list, the AWS Secrets Manager configurations that you save and activate in the Secret Management section on the Cloud Platform, Tools & Technologies screen are listed for selection. Select your desired secrets management tool configuration. Provide the Secret Name, Username Key, and Password or Token Key for the Calibo Accelerate platform to retrieve the secrets for your JFrog Artifactory account.
+           - For Azure cloud environment, select Azure Key Vault. In the Vault Configuration dropdown list, the Azure Key Vault configurations that you save and activate in the Secret Management section on the Cloud Platform, Tools & Technologies screen are listed for selection. Select your desired secrets management tool configuration. Provide the Vault Name, Username Secret, and Password or Token Secret for the Calibo Accelerate platform to retrieve the credential values.
+    6. **Use JFrog Xray for Security Scanning**: Turn on this toggle to enable JFrog XRay container image scanning in the automated CI/CD pipeline in the Deploy phase of product development in the Calibo Accelerate platform. You can turn on this toggle only after a successful test connection with your JFrog account and if Xray is installed in your JFrog subscription.
+    7. **Use a Project for Repository Management**: Turn on this toggle to fetch the projects from your JFrog subscription into Calibo Accelerate and then select your desired project from the list. JFrog Projects feature is supported in Artifactory 7.31.10 or later. You can turn on this toggle only after a successful test connection with your JFrog account.
+    8. **Secure configuration details with a password**: To password-protect your JFrog Artifactory connection details, enable the Secure configuration details with a password option, enter a password, and then retype it to confirm. This is optional but recommended. When you share the connection details with multiple users, password protection helps you ensure authorized access to the connection details.
+    9. **Test Connection**: Click **Test Connection** to check whether you can connect to the configured JFrog Artifactory server successfully.
+    10. After you save and activate the configured connection details, you can see your saved configuration listed on the Cloud Platform, Tools & Technologies screen.
+
+Ollama:
+    Configure Jfrog Artifactory Connection Details
+
+    _Source_: https://help.calibo.com/lazsa/content/configuration/configure_jfrog_artifactory_connection_details.htm
+
+    H1: Configure Jfrog Artifactory Connection Details
+
+    * Connect using Calibo Accelerate Orchestrator Agent
+
+    1. Sign in to the Calibo Accelerate platform and click Configuration in the left navigation pane.
+    2. On the Platform Setup screen, on the Cloud Platform, Tools & Technologies tile, click Configure.
+    3. On the Cloud Platform, Tools & Technologies screen, in the DevOps CI/CD Pipeline Configuration section, click Configure.
+
+    (After you save connection details for at least one Jfrog Artifactory user account, you see the Modify button here.)
+    4. On the DevOps CI/CD Pipeline Configuration screen, click the Jfrog tile to configure the connection details of your active Jfrog Artifactory user account.
+    5. To save the connection properties of your Jfrog Artifactory account, provide the following details:
+
+    1. Configuration Name : Give a local name to your configuration. Your Jfrog Artifactory server connection details are saved by this name in the Calibo Accelerate platform.
+    2. Base URL : Provide your Jfrog Artifactory server URL.
+    3. Depending on how you want to retrieve the credentials to connect to Jfrog Artifactory, do one of the following:
+
+    * Select Calibo Accelerate and type your Jfrog Artifactory account username and password or API token. In this case, your Jfrog Artifactory user credentials are securely stored in the Calibo-managed secrets store.
+    * Select AWS Secrets Manager. In the Secrets Management Tool dropdown list, the AWS Secrets Manager configurations that you save and activate in the Secret Management section on the Cloud Platform, Tools & Technologies screen are listed for selection. Select your desired secrets management tool configuration. Provide the secret name, username key, and the password or token key for the Calibo Accelerate platform to retrieve the secrets for your Jfrog Artifactory account.
+    * Select Azure Key Vault. In the Vault Configuration dropdown list, the Azure Key Vault configurations that you save and activate in the Secret Management section on the Cloud Platform, Tools & Technologies screen are listed for selection. Select your desired secrets management tool configuration. Provide the vault name, username secret, and password or token secret for the Calibo Accelerate platform to retrieve the credential values.
+    4. Add Jfrog Artifactory jobs to run from Calibo Accelerate
+    You can trigger your existing Jfrog Artifactory job builds, pass parameters, and retrieve job status and results from within the Calibo Accelerate platform. Simply turn on the Add Jfrog Artifactory jobs to run from Calibo Accelerate toggle and add your Jfrog Artifactory job details and the required parameters in this section.
+    5. Secure configuration details with a password
+    To password-protect your Jfrog Artifactory connection details, enable the Secure configuration details with a password option, enter a password, and then retype it to confirm.
+    6. Test Connection
+    Click Test Connection to check if you can connect to the configured Jfrog Artifactory server successfully.
+    7. After you save and activate the configured connection details, you can see your saved configuration listed in the DevOps CI/CD Pipeline Configuration section on the Cloud Platform, Tools & Technologies screen.
+
+    What's next? Configure Kubernetes Cluster Connection Details
+    --- ---
+    How may I help you?
+    --- ---
+
+
+    ### Images:
+
+    ![](https://help.calibo.com/lazsa/Skins/Default/Stylesheets/Images/transparent.gif)
+
+
+
+    ### Sources:
+
+    - [Configure Jfrog Artifactory Connection Details](https://help.calibo.com/lazsa/content/configuration/configure_jfrog_artifactory_connection_details.htm)
+
+Query: How to configure Snowflake for Data Lake?
+OpenAI:
+    ### Configure Snowflake as a Data Lake
+
+    Snowflake is a fully-managed SaaS data platform that provides features such as data warehousing, data lake, data science, and data application development. To configure Snowflake as a data lake in the Calibo Accelerate platform, follow these steps:
+
+    1. **Sign in to the Calibo Accelerate platform** and click **Configuration** in the left navigation pane.
+    2. On the **Platform Setup** screen, on the **Cloud Platform, Tools & Technologies** tile, click **Configure**.
+    3. On the **Cloud Platform, Tools & Technologies** screen, in the **Databases and Data Warehouses** section, click **Configure**.
+    4. In the list of available Databases and Data Warehouses, click **+ New Database**.
+    5. On the **RDBMS** screen, do the following:
+       - **In the Details section**, provide the following information:
+         | Field       | Description |
+         |-------------|-------------|
+         | Name        | Give a unique name to your Snowflake configuration. This name is used to save and identify your specific Snowflake connection details within the Calibo Accelerate platform. |
+         | Description | Provide a brief description that helps you identify the purpose or context of this Snowflake configuration. |
+       - **In the Configuration section**, do the following:
+         1. From the **RDBMS Subtype**, select **Snowflake**.
+         2. Provide the **Account URL** for your Snowflake account.
+         3. Select **Cloud Provider** - Select the cloud platform on which your Snowflake account is hosted (AWS or Azure).
+    6. Depending on how you want to retrieve the credentials to connect to Snowflake, do one of the following:
+       - **Connect using Calibo Accelerate Orchestrator Agent**: Enable this option to resolve your Snowflake credentials within your private network via Calibo Accelerate Orchestrator Agent without sharing them with the Calibo Accelerate platform. Select the Calibo Accelerate Orchestrator Agent that you want to use from the list of your configured agents.
+       - **Select Secret Manager**: Select Calibo Accelerate and type your Snowflake Username and Password. In this case, the user credentials are securely stored in the Calibo-managed secrets store.
+    7. **Test Connection**: Click **Test Connection** to validate whether you have configured the correct connection details and you can connect to Snowflake successfully.
+    8. **Database**: Select a database from the dropdown list of configured databases in your Snowflake account.
+    9. **Schema**: Select a schema from the list of schemas that are part of the selected database.
+    10. **Warehouse**: Select a warehouse for the database. You can either select an existing warehouse or create a new warehouse.
+    11. **Secure configuration details with a password**: To password-protect your Snowflake connection details, turn on this toggle, enter a password, and then retype it to confirm. This is optional but recommended.
+    12. Click **Save Configuration**. You can see the configuration listed on the Databases and Data Warehouses screen as an RDBMS Snowflake connection.
+
+Ollama:
+    H1: Configure Snowflake as a Data Lake
+
+    Configure Snowflake as a data lake in the Calibo Accelerate platform.
+
+    H2: Configuring Snowflake as a Data Lake
+
+    To configure Snowflake as a data lake, follow these steps:
+
+    1. Sign in to the Calibo Accelerate platform and click Configuration in the left navigation pane.
+    2. On the Platform Setup screen, on the Cloud Platform, Tools & Technologies tile, click Configure.
+    3. On the Cloud Platform, Tools & Technologies screen, in the Data Integration and Data Transformation section, click Configure.
+
+    (After you save connection details for at least one Snowflake user account, you see the Modify button here.)
+    4. On the Data Integration and Data Transformation Configuration screen, click the Snowflake tile to configure the connection details of your active Snowflake user account.
+    5. To save the connection properties of your Snowflake account, provide the following details:
+
+    *   Configuration Name : Give a local name to your configuration. Your Snowflake server connection details are saved by this name in the Calibo Accelerate platform.
+    *   Account URL : Provide your Snowflake account URL.
+    *   Depending on how you want to retrieve the credentials to connect to Snowflake, do one of the following:
+
+        *   Select Calibo Accelerate and type your Snowflake account username and password or API token. In this case, your Snowflake user credentials are securely stored in the Calibo-managed secrets store.
+    *   Select AWS Secrets Manager. In the Secrets Management Tool dropdown list, the AWS Secrets Manager configurations that you save and activate in the Secret Management section on the Cloud Platform, Tools & Technologies screen are listed for selection. Select your desired secrets management tool configuration. Provide the secret name, username key, and the password or token key for the Calibo Accelerate platform to retrieve the secrets for your Snowflake account.
+    *   Select Azure Key Vault. In the Vault Configuration dropdown list, the Azure Key Vault configurations that you save and activate in the Secret Management section on the Cloud Platform, Tools & Technologies screen are listed for selection. Select your desired secrets management tool configuration. Provide the vault name, username secret, and password or token secret for the Calibo Accelerate platform to retrieve the credential values.
+    6. Add Snowflake jobs to run from Calibo Accelerate
+    You can trigger your existing Snowflake job builds, pass parameters, and retrieve job status and results from within the Calibo Accelerate platform. Simply turn on the Add Snowflake jobs to run from Calibo Accelerate toggle and add your Snowflake job details and the required parameters in this section.
+    7. Secure configuration details with a password
+    To password-protect your Snowflake connection details, enable the Secure configuration details with a password option, enter a password, and then retype it to confirm.
+    8. Test Connection
+    Click Test Connection to check if you can connect to the configured Snowflake server successfully.
+    9. After you save and activate the configured connection details, you can see your saved configuration listed in the Data Integration and Data Transformation Configuration section on the Cloud Platform, Tools & Technologies screen.
+
+    What's next? Configure Kubernetes Cluster Connection Details
+    --- ---
+    How may I help you?
+    --- ---
+
+
+    ### Images:
+
+    ![](https://help.calibo.com/lazsa/Skins/Default/Stylesheets/Images/transparent.gif)
+
+
+
+    ### Sources:
+    - [Configure Snowflake Connection Details (as data source)](https://help.calibo.com/lazsa/content/configuration/configure_snowflake_data_source_connection_details.htm)
+
+
+Query: What is Jfrog Artifactory Version supported
+OpenAI:
+    The Calibo Accelerate platform supports JFrog Artifactory 7.x or later.
+
+Ollama:
+    Jfrog Artifactory version 7.31.10 or later
+
+Winner: OpenAI
+
+Query: How to configure Kubernetes Cluster
+OpenAI:
+    ### Configure Kubernetes Cluster Connection Details
+
+    You can deploy your containerized applications on a Kubernetes cluster from within the Calibo Accelerate platform. Here we assume that you already have a running Kubernetes cluster.
+
+    #### Prerequisites and Required Permissions
+    The following table contains the details of the user inputs required in the Kubernetes cluster connection details in the Calibo Accelerate platform and the permissions that must be assigned to the Kubernetes account.
+
+    | User Input Required in Calibo Accelerate | Required Permissions |
+    |------------------------------------------|---------------------|
+    | Cluster name                             |                     |
+    | Cluster URL                              |                     |
+    | Certificate authority data                |                     |
+    | Token                                    | - Namespace: Create or list a namespace
+    - Deployment: Create, update, or delete a deployment
+    - Ingress: Create, update, or delete an ingress
+    - HorizontalPodAutoscaler (HPA): Create, update, or delete HPA |
+
+    #### Configuring Cluster Connection Details
+    To access this cluster from within the Calibo Accelerate platform, you must configure the cluster connection details as described in the following steps:
+
+    1. Sign in to the Calibo Accelerate platform and click **Configuration** in the left navigation pane.
+    2. On the **Platform Setup** screen, on the **Cloud Platform, Tools & Technologies** tile, click **Configure**.
+    3. On the **Cloud Platform, Tools & Technologies** screen, in the **Kubernetes** section, click **Configure**.
+    4. On the **Kubernetes Cluster Configuration** screen, in the Kubernetes tile, click **CONFIGURE**.
+    5. Configure the following cluster connection details and other options:
+       - **Configuration Name**: Give a name to your configuration. Your Kubernetes cluster connection details are saved by this name in the Calibo Accelerate platform.
+       - **Description**: Provide a description of your configuration. When you save multiple connection details in the Calibo Accelerate platform, a brief description always helps you identify the saved connection details easily.
+       - **Use one of the following options to provide authentication details of your Kubernetes cluster**:
+         - **Use Token**: With this option, you can use the authentication token to authenticate to your Kubernetes cluster. Perform these steps to enter the cluster details and use the token options.
+           1. Do one of the following:
+              - **Fetch cluster connection properties from a configured cloud account**: Enable the **Fetch cluster details from cloud account** option, select the cloud service provider (AWS or Microsoft Azure), and choose the desired cloud account and Kubernetes cluster.
+              - **Enter connection properties manually**: Keep the **Fetch cluster details from cloud account** option disabled, and manually enter the Cluster Name, API Server URL, and the Certificate Authority data for the cluster.
+           2. Depending on how you want your Kubernetes credentials to be managed, do one of the following:
+              - **Connect using Calibo Accelerate Orchestrator Agent**: Turn on this toggle to use Calibo Accelerate Orchestrator Agent to programmatically resolve the Kubernetes token value stored in your secrets management tool within your private network.
+              - **Select Secret Manager (If not using Orchestrator Agent)**: If you don't use the Calibo Accelerate Orchestrator Agent, you can directly provide your Kubernetes token in the configuration, or retrieve it from your secrets management tool (such as AWS Secrets Manager or Azure Key Vault).
+         - **Upload Kubeconfig File**: You can use a Kubeconfig file to establish a connection with your running Kubernetes cluster from within the Calibo Accelerate platform.
+    6. **Ingress Controller Configurations (Optional)**: Add the details of ingress controllers that can be used as predefined configurations for the deployments that are done in your Kubernetes cluster from within the Calibo Accelerate platform.
+    7. **Secure configuration details with a password**: To password-protect your Kubernetes cluster connection details, enable the **Secure configuration details with a password** option, enter a password, and then retype it to confirm.
+    8. After you save and activate the configured connection details, you can see them listed on the Cloud Platform, Tools & Technologies screen.
+
+    With this, you are all set to connect with your Kubernetes cluster from within the Calibo Accelerate platform. You can select this cluster when you deploy your tech stack.
+
+ollama:
+    Configure Kubernetes Cluster
+
+    Configure your Kubernetes cluster in the Calibo Accelerate platform.
+
+    H1: Configure Kubernetes Cluster
+
+    *   Create a new Kubernetes cluster or edit an existing one.
+    *   Provide the required details such as cluster name, URL, and certificate authority data.
+    *   Choose the deployment strategy for your application.
+    *   Secure your cluster with authentication and authorization.
+
+    H2: Configuring Kubernetes Cluster Details
+
+    To configure a new Kubernetes cluster, follow these steps:
+    1.  Log in to the Calibo Accelerate platform and click Configuration in the left navigation pane.
+    2.  On the Platform Setup screen, on the Cloud Platform, Tools & Technologies tile, click Configure.
+    3.  On the Cloud Platform, Tools & Technologies screen, in the Kubernetes section, click Configure.
+    4.  On the Kubernetes Cluster Configuration screen, provide the following details:
+        *   Cluster Name: Give a unique name to your cluster.
+        *   Cluster URL: Provide the URL of your Kubernetes cluster.
+        *   Certificate Authority Data: Enter the certificate authority data for your cluster.
+    5.  Choose the deployment strategy for your application.
+    6.  Secure your cluster with authentication and authorization.
+    7.  Click Save Configuration to save your changes.
+
+    H3: Note
+
+    *   Make sure you have the necessary permissions to create a new Kubernetes cluster or edit an existing one.
+    *   Ensure that your Kubernetes cluster is properly configured and running before configuring it in Calibo Accelerate.
+
+    H2: Configuring Kubernetes Cluster Connection Details
+
+    To configure a Kubernetes cluster connection, follow these steps:
+    1.  Log in to the Calibo Accelerate platform and click Configuration in the left navigation pane.
+    2.  On the Platform Setup screen, on the Cloud Platform, Tools & Technologies tile, click Configure.
+    3.  On the Cloud Platform, Tools & Technologies screen, in the Kubernetes section, click Configure.
+    4.  On the Kubernetes Cluster Connection Details screen, provide the following details:
+        *   Configuration Name: Give a unique name to your configuration.
+        *   Cluster URL: Provide the URL of your Kubernetes cluster.
+        *   Token: Enter the token for your Kubernetes cluster.
+    5.  Click Save Configuration to save your changes.
+
+    H3: Note
+
+    *   Make sure you have the necessary permissions to create a new Kubernetes cluster connection or edit an existing one.
+    *   Ensure that your Kubernetes cluster is properly configured and running before configuring it in Calibo Accelerate.
+
+    H2: Configuring Kubernetes Cluster Connection Details (Optional)
+
+    To configure a Kubernetes cluster connection with authentication, follow these steps:
+    1.  Log in to the Calibo Accelerate platform and click Configuration in the left navigation pane.
+    2.  On the Platform Setup screen, on the Cloud Platform, Tools & Technologies tile, click Configure.
+    3.  On the Cloud Platform, Tools & Technologies screen, in the Kubernetes section, click Configure.
+    4.  On the Kubernetes Cluster Connection Details (Optional) screen, provide the following details:
+        *   Configuration Name: Give a unique name to your configuration.
+        *   Cluster URL: Provide the URL of your Kubernetes cluster.
+        *   Token: Enter the token for your Kubernetes cluster.
+        *   Secret Manager: Select the secret manager for your Kubernetes cluster.
+    5.  Click Save Configuration to save your changes.
+
+    H3: Note
+
+    *   Make sure you have the necessary permissions to create a new Kubernetes cluster connection or edit an existing one.
+    *   Ensure that your Kubernetes cluster is properly configured and running before configuring it in Calibo Accelerate.
+
+    H2: Configuring Kubernetes Cluster Connection Details (Optional) - AWS Secrets Manager
+
+    To configure a Kubernetes cluster connection with authentication using AWS Secrets Manager, follow these steps:
+    1.  Log in to the Calibo Accelerate platform and click Configuration in the left navigation pane.
+    2.  On the Platform Setup screen, on the Cloud Platform, Tools & Technologies tile, click Configure.
+    3.  On the Cloud Platform, Tools & Technologies screen, in the Kubernetes section, click Configure.
+    4.  On the Kubernetes Cluster Connection Details (Optional) - AWS Secrets Manager screen, provide the following details:
+        *   Configuration Name: Give a unique name to your configuration.
+        *   Cluster URL: Provide the URL of your Kubernetes cluster.
+        *   Secret Name: Enter the secret name for your Kubernetes cluster.
+        *   Token Key: Enter the token key for your Kubernetes cluster.
+    5.  Click Save Configuration to save your changes.
+
+    H3: Note
+
+    *   Make sure you have the necessary permissions to create a new Kubernetes cluster connection or edit an existing one.
+    *   Ensure that your Kubernetes cluster is properly configured and running before configuring it in Calibo Accelerate.
+
+    H2: Configuring Kubernetes Cluster Connection Details (Optional) - Azure Key Vault
+
+    To configure a Kubernetes cluster connection with authentication using Azure Key Vault, follow these steps:
+    1.  Log in to the Calibo Accelerate platform and click Configuration in the left navigation pane.
+    2.  On the Platform Setup screen, on the Cloud Platform, Tools & Technologies tile, click Configure.
+    3.  On the Cloud Platform, Tools & Technologies screen, in the Kubernetes section, click Configure.
+    4.  On the Kubernetes Cluster Connection Details (Optional) - Azure Key Vault screen, provide the following details:
+        *   Configuration Name: Give a unique name to your configuration.
+        *   Cluster URL: Provide the URL of your Kubernetes cluster.
+        *   Vault Name: Enter the vault name for your Kubernetes cluster.
+        *   Secret Name: Enter the secret name for your Kubernetes cluster.
+    5.  Click Save Configuration to save your changes.
+
+    H3: Note
+
+    *   Make sure you have the necessary permissions to create a new Kubernetes cluster connection or edit an existing one.
+    *   Ensure that your Kubernetes cluster is properly configured and running before configuring it in Calibo Accelerate.
+
+
+
+
+    ### Images:
+
+    ![](https://help.calibo.com/lazsa/Skins/Default/Stylesheets/Images/transparent.gif)

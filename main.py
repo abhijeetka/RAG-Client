@@ -1,4 +1,6 @@
+import json
 import os
+import pickle
 from collections import defaultdict
 
 from dotenv import load_dotenv
@@ -11,18 +13,18 @@ import sqlite3
 import ollama
 import math
 import uvicorn
-
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-
+from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver  # for production use postgresMemeory Saver
 from langgraph.store.memory import InMemoryStore
-from typing import Annotated, List, Literal, Optional, Dict, Any
+from typing import Annotated, List, Literal, Optional, Dict, Any, Union
 from pymilvus import (
     connections, utility, Collection, CollectionSchema, FieldSchema, DataType
 )
 from fastapi.middleware.cors import CORSMiddleware
+import requests
 
 DIM = 1024  # bge-m3
 
@@ -34,8 +36,12 @@ MILVUS_HOST = os.getenv("MILVUS_DB_HOST", "127.0.0.1")
 MILVUS_PORT = os.getenv("MILVUS_DB_PORT", "19530")
 MILVUS_CHILD_COLLECTION = os.getenv("MILVUS_CHILD_COLLECTION", "")
 MILVUS_PARENT_COLLECTION = os.getenv("MILVUS_PARENT_COLLECTION", "")
-MODEL_NAME = os.getenv("MODEL_NAME", "")
+MODEL_NAME = os.getenv("MODEL_NAME", "gpt-4o-mini")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
+DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
+DEFAULT_OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+USE_OPENAI = bool(os.getenv("OPENAI_API_KEY"))
+MAX_QUERY_LENGTH: int = int(os.getenv("MAX_QUERY_LENGTH", 100))
 
 # ollama_client = ollama.Client(host=OLLAMA_URL)
 ollama_client = Client(
@@ -50,22 +56,131 @@ except Exception as e:  # pragma: no cover
         "Missing sqlite checkpoint saver. Please install: `pip install langgraph-checkpoint-sqlite`"
     ) from e
 
+DOC_RESPONSE_SCHEMA = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "DocResponse",
+        "strict": True,  # OpenAI strict mode
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "markdown": {
+                    "type": "string",
+                    "description": "Markdown only. Do not use HTML."
+                },
+                # "images": {
+                #     "type": "array",
+                #     "items": {
+                #         "type": "object",
+                #         "additionalProperties": False,
+                #         "properties": {
+                #             "url": {"type": "string"},
+                #             "alt": {"type": "string"}
+                #         },
+                #         "required": ["url", "alt"]
+                #     }
+                # },
+                "metadata": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "title": {"type": "string"},
+                            "url": {"type": "string"}
+                        },
+                        "required": ["title", "url"]
+                    }
+                }
+            },
+            # IMPORTANT: strict mode expects that required includes EVERY property
+            "required": ["markdown", "metadata"]
+        }
+    }
+}
+
+IMG_RESPONSE_SCHEMA = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "ImgResponse",
+        "strict": True,  # OpenAI strict mode
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "images": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "url": {"type": "string"},
+                            "alt": {"type": "string"}
+                        },
+                        "required": ["url", "alt"]
+                    }
+                }
+            },
+            # IMPORTANT: strict mode expects that required includes EVERY property
+            "required": ["images"]
+        }
+    }
+}
+
+
+def make_chat_model(
+        model_name: Optional[str] = None,
+        *,
+        temperature: float = 0.0,
+        max_tokens: Optional[int] = None,
+):
+    """Return ChatOpenAI if OPENAI_API_KEY exists, else ChatOllama."""
+    if os.getenv("OPENAI_API_KEY"):
+        # For your langchain-openai version, `max_tokens` maps to completion tokens
+        return ChatOpenAI(
+            model=model_name or DEFAULT_OPENAI_MODEL,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+    else:
+        # Ollama ignores max_tokens; use num_predict if your build supports it
+        return ChatOllama(
+            model=model_name or DEFAULT_OLLAMA_MODEL,
+            base_url=OLLAMA_URL,
+            temperature=temperature,
+            # num_predict=max_tokens if max_tokens is not None else None,
+        )
+
 
 # -------------------------------
 # State definition
 # -------------------------------
 class ChatState(dict):  # TypedDict-like, but friendlier in FastAPI reloads
     query: Annotated[List[BaseMessage], add_messages]  # conversation history
-    online_info: str
+    meta: Dict
+    source: List[Dict[str, str]]  # list of {title,url}
+    images: List[Dict[str, str]]  # list of {url,alt}
     response: str  # running summary
-    route: Literal["chat", "workflow"]  # where we routed last
 
 
 # LLM Response class
 class DocResponse(BaseModel):
     markdown: str
+    #images: List[Dict[str, str]]
+    metadata: List[Dict[str, str]]
+
+
+class ComResponse(BaseModel):
+    markdown: str
     images: List[Dict[str, str]]
     metadata: List[Dict[str, str]]
+
+
+# Image Response class
+class ImgResponse(BaseModel):
+    images: List[Dict[str, str]]
+
 
 class ChatRequest(BaseModel):
     thread_id: str
@@ -103,10 +218,6 @@ def db_connection():
     utility.wait_for_loading_complete(MILVUS_CHILD_COLLECTION)
 
     return parent_collection, child_collection
-
-
-async def say_hello(state: ChatState):
-    return {"response": "Hello! How can I assist you today?"}
 
 
 def l2_norm(v: List[float]) -> List[float]:
@@ -391,7 +502,8 @@ def search_rerank_expand(
         "debug": {"initial_child_candidates": cand[:10]},
     }
 
-def combined_response(response: DocResponse) -> str:
+
+def combined_response(response) -> str:
     combined = []
     if response.markdown:
         combined.append(response.markdown)
@@ -408,6 +520,90 @@ def combined_response(response: DocResponse) -> str:
             title = src.get("title", "")
             combined.append(f"- [{title}]({url}) \n")
     return "\n".join(combined).strip()
+
+
+def combined_response_openai(response) -> str:
+    combined = []
+    if response.get("markdown"):
+        combined.append(response.get("markdown"))
+    if response.get("images"):
+        combined.append("\n\n### Images:\n")
+        for img in response.get("images", ):
+            alt_name = img.get("alt", "").strip() or ""
+            img_url = img.get("url", "").strip()
+            combined.append(f"![{alt_name}]({img_url})\n")
+    if response.get("metadata"):
+        combined.append("\n\n### Sources:\n")
+        for src in response.get("metadata"):
+            url = src.get("url", "")
+            title = src.get("title", "")
+            combined.append(f"- [{title}]({url}) \n")
+    return "\n".join(combined).strip()
+
+
+# Load parent titles for query enhancement
+def load_parent_titles():
+    """Load parent titles from pickle file for query enhancement."""
+    try:
+        with open("parent_titles.pkl", "rb") as f:
+            return pickle.load(f)
+    except Exception as e:
+        print(f"Warning: Could not load parent_titles.pkl: {e}")
+        return []
+
+
+# Cache the parent titles
+PARENT_TITLES = load_parent_titles()
+
+
+async def enhance_query_with_ai(query: str, titles: list) -> str:
+    """Use AI to enhance user query by fixing typos and adding relevant context from page titles."""
+    if not query.strip() or not titles:
+        return query
+
+    # Create a prompt for the AI to enhance the query
+    titles_text = "\n".join([f"- {title}" for title in titles])  # Limit to first 50 titles
+
+    enhancement_prompt = f"""
+            You are a query enhancement assistant. Your task is to improve user queries for better search results.
+
+            Available page titles from the knowledge base:
+            {titles_text}
+
+            User query: "{query}"
+
+            Please enhance this query by:
+            1. Fixing any typos or spelling errors.
+            2. REMOVE "Calibo accelerate" from the query.
+            3. NOTE: "Product" and "Product Portfolio" are two different things.DO NOT ADD "portfolio" to query if not mentioned.
+
+            Return ONLY the enhanced query, nothing else. If no enhancement is needed, return the original query.
+
+            Enhanced query:
+        """
+
+    try:
+        # Use the same LLM as the main application
+        llm = make_chat_model(temperature=0.1, max_tokens=200)
+
+        # Get the enhanced query from AI
+        response = llm.invoke(enhancement_prompt)
+        enhanced_query = response.content.strip()
+
+        # Remove any quotes if the AI wrapped the response
+        if enhanced_query.startswith('"') and enhanced_query.endswith('"'):
+            enhanced_query = enhanced_query[1:-1]
+
+        print(f"AI Query Enhancement:")
+        print(f"  Original: '{query}'")
+        print(f"  Enhanced: '{enhanced_query}'")
+
+        return enhanced_query
+
+    except Exception as e:
+        print(f"Error in AI query enhancement: {e}")
+        return query
+
 
 async def query_from_db(state: ChatState):
     messages = state['query']
@@ -436,7 +632,8 @@ async def query_from_db(state: ChatState):
     # embed the quer
 
     query_vec = embed_query_bge_m3(query_text)  # list of floats
-    llm = ChatOllama(model=MODEL_NAME, base_url=OLLAMA_URL)
+    #llm = ChatOllama(model=MODEL_NAME, base_url=OLLAMA_URL)
+    llm = make_chat_model(model_name=MODEL_NAME, temperature=0, max_tokens=32000)
 
     if messages and getattr(messages[-1], "type", None) == "human":
         chat_history_msgs = messages[:-1]
@@ -450,30 +647,24 @@ async def query_from_db(state: ChatState):
                 You are operating in CLOSED-BOOK mode.
 
                 Follow these rules EXACTLY:
-                1) Use ONLY the “Retrieved Documentation”, "Metadata and resources" and the “Image Catalog”. Do not introduce any facts, URLs, steps, labels, or interpretations not explicitly present there.
+                1) Use ONLY the “Retrieved Documentation” and "Metadata and resources". Do not introduce any facts, URLs, steps, labels, or interpretations not explicitly present there.
                 2) If the answer cannot be found, reply EXACTLY:
                    I don't know based on the provided documentation.
                 3) Output MUST be valid Markdown Format(no HTML). Preserve any Markdown already present in the documentation (headings, lists, tables, code blocks).
-                4) Images:
-                   - You may only use images from the "Image Catalog". DO NOT GENERATE ANY IMAGE URL.
-                   - Include an image IF AND ONLY IF its ALT clearly matches the question/answer.
-                   - Images must include alt text, url from catalog.
-                5) Metadata and resources:
+
+                4) Metadata and resources:
                    - URLs must come from the "Metadata and resources".
                    - When citing, use Markdown link syntax: [TITLE](URL) — TITLE must match the provided page title exactly; never invent titles.
 
                 Return ONLY JSON (no prose, no code fences) with this shape:
                 {{
                   "markdown": string,   // Markdown Format only
-                  "images": List[Dict],       // zero or more images(url with alt text) from ImageCatalog
                   "metadata": List[Dict]       // Title and URL from Metadata and resources
                 }}
 
                 Prohibited behaviors:
-                - No outside knowledge, no assumptions, no invented numbers or steps, images and sources.
-                - Do not output any URL that is not in "Metadata and resources".
-                - Do not output any image URL that is not in "Image Catalog".
-                - Do not make up image alt text; use the alt text provided in the catalog.
+                - NO OUTSIDE KNOWLEDGE, NO ASSUMPTIONS, NO INVENTED NUMBERS OR STEPS, IMAGES AND SOURCES.
+                - DO NOT OUTPUT ANY URL THAT IS NOT IN "METADATA AND RESOURCES".
         """
         ),
         MessagesPlaceholder("chat_history"),
@@ -482,9 +673,9 @@ async def query_from_db(state: ChatState):
          "---\n"
          "{context}\n"
          "---\n"
-         "## Image Catalog (ALLOWED_IMAGE_URLS)\n"
-         "{images}"
-         "---\n"
+         #"## Image Catalog (ALLOWED_IMAGE_URLS)\n"
+         #"{images}"
+         #"---\n"
          "## Metadata and resources (ALLOWED_PAGE_URLS)\n"
          "{metadata}\n"
          ),
@@ -495,27 +686,274 @@ async def query_from_db(state: ChatState):
         chat_history=chat_history_msgs,  # List[BaseMessage]
         user_query=query_text,  # str
         context=filtered_data['context'],  # str
-        images=filtered_data['images'],
+        #images=filtered_data['images'],
         metadata=filtered_data['metadata']  # str
     )
-    structured_llm = llm.with_structured_output(DocResponse)
-    response = structured_llm.invoke(msgs)
-    response_text = response.markdown
-    combined_res = combined_response(response)
+    if USE_OPENAI:
+        structured_llm = ChatOpenAI(
+            model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+            temperature=0,
+            model_kwargs={"response_format": DOC_RESPONSE_SCHEMA},
+        )
+    else:
+        # fall back to the standard llm; parse JSON manually / with Pydantic
+        structured_llm = llm.with_structured_output(DocResponse)
 
-    print(f"Output from LLM: {combined_res}")
-    return {"response": combined_res, "query": [HumanMessage(content=query_text), AIMessage(content=combined_res)]}
+    response = structured_llm.invoke(msgs)
+    print(f"Raw response from LLM: {response}")
+    if USE_OPENAI:
+        d = response.model_dump()
+        j_load = json.loads(d['content'])
+        print(f"Dump: {j_load}")
+        #combined_str = combined_response_openai(j_load)
+        combined_res = j_load.get("markdown", "")
+        #combined_res = combined_str
+        response_source = j_load.get("metadata", [])
+        #response_images = j_load.get("images", [])
+        response_images = filtered_data['images']
+        #combined_res = response.content
+    else:
+        #combined_res = combined_response(response)
+        combined_res = response.markdown
+        response_source = response.metadata
+        #response_images = response.images
+        response_images = filtered_data['images']
+        print(f"Output from LLM: {combined_res}")
+
+    return {"response": combined_res, "source": response_source, "images": response_images,
+            "query": [HumanMessage(content=query_text), AIMessage(content=combined_res)]}
+
+
+async def guardrails_node(state: ChatState):
+    message = state['query'] if state['query'] else ""
+    user_query = ""
+    for msg in message:
+        if msg.type == "human":
+            user_query = msg.content
+    user_query_len = len(user_query)
+    print(f"Guardrails: user query is {user_query}")
+    print(f"Guardrails: user query length is {user_query_len}")
+    blocked = False
+    reason = ""
+
+    if user_query_len > MAX_QUERY_LENGTH:
+        blocked = True
+        reason = f"Query too long ({user_query_len} chars). Please limit to {MAX_QUERY_LENGTH} characters."
+    meta = dict(state.get("meta", {}))
+    meta.update({
+        "guard": {
+            "blocked": blocked,
+            "reason": reason
+        }
+    })
+    print(f"Guardrails result: blocked={blocked}, reason={reason}")
+    return {"meta": meta, "response": reason}
+
+
+def get_status_url(url: str, timeout: float = 5.0) -> bool:
+    try:
+        response = requests.head(url, timeout=timeout)
+        return response.status_code == 200
+    except requests.RequestException as e:
+        print(f"Error checking URL {url}: {e}")
+        return False
+
+
+async def validate_response_node(state: ChatState):
+    # Here you could add validation logic if needed
+    # Validate Source
+    source_valid, image_valid = True, True
+    meta = dict(state.get("meta", {}))
+    provided_sources = state['source']
+    provided_images = state['images']
+    if not provided_sources and not provided_images:
+        meta.update({
+            "validation": {
+                "source_valid": True,
+                "image_valid": True,
+                "response_valid": True,
+                "reason": "No sources or images to validate"
+            }
+        })
+        return {'meta': meta}
+
+    for source in provided_sources:
+        url = source.get("url")
+        if url:
+            is_valid = get_status_url(url)
+            print(f"Validating source URL {url}: {'Valid' if is_valid else 'Invalid'}")
+            if not is_valid:
+                source_valid = False
+        else:
+            print("Source missing URL")
+    for image in provided_images:
+        url = image.get("url")
+        if url:
+            is_valid = get_status_url(url)
+            print(f"Validating image URL {url}: {'Valid' if is_valid else 'Invalid'}")
+            if not is_valid:
+                image_valid = False
+        else:
+            print("Image missing URL")
+
+    # Validate Images
+    # Validate Response against source data
+    print(f"source : {state['source']}")
+    print(f"images : {state['images']}")
+    if not source_valid or not image_valid:
+        state['response'] = "I don't know based on the provided documentation."
+        # Update meta to track enhancement
+        meta.update({
+            "validation": {
+                "source_valid": source_valid,
+                "image_valid": image_valid,
+                "response_valid": False,
+                "reason": "Hallucination detected"
+            }
+        })
+        return {'response': "I don't know based on the provided documentation.",
+                'meta': meta
+                }
+    else:
+        meta.update({
+            "validation": {
+                "source_valid": source_valid,
+                "image_valid": image_valid,
+                "response_valid": True,
+                "reason": "Response validated successfully"
+            }
+        })
+        # combine the response again to ensure consistency
+        if USE_OPENAI:
+            combined_str = combined_response_openai({
+                "markdown": state['response'],
+                "metadata": state['source'],
+                "images": state['images']
+            })
+        else:
+            combined_str = combined_response(ComResponse(
+                markdown=state['response'],
+                metadata=state['source'],
+                images=state['images']
+            ))
+        return {
+            'response': combined_str,
+            'meta': meta
+        }
+
+
+async def query_enhancer_node(state: ChatState):
+    """Use AI to enhance user query by fixing typos and adding relevant context from page titles."""
+    messages = state['query'] if state['query'] else ""
+    user_query = ""
+
+    # Extract the latest user message
+    for msg in messages:
+        if msg.type == "human":
+            user_query = msg.content
+
+    # Use AI to enhance the query
+    enhanced_query = await enhance_query_with_ai(user_query, PARENT_TITLES)
+
+    # If no enhancement was made, return original state
+    if enhanced_query == user_query:
+        print("No query enhancement needed")
+        return state
+
+    # Update the state with the enhanced query
+    enhanced_messages = []
+    for msg in messages:
+        if msg.type == "human" and msg.content == user_query:
+            # Replace the original query with enhanced version
+            enhanced_messages.append(HumanMessage(content=enhanced_query))
+        else:
+            enhanced_messages.append(msg)
+
+    # Update meta to track enhancement
+    meta = dict(state.get("meta", {}))
+    meta.update({
+        "query_enhancement": {
+            "original_query": user_query,
+            "enhanced_query": enhanced_query,
+            "enhanced": True,
+            "enhancement_method": "ai_powered"
+        }
+    })
+
+    print(f"Query enhancement completed. Original: '{user_query}' -> Enhanced: '{enhanced_query}'")
+
+    return {
+        "query": enhanced_messages,
+        "meta": meta
+    }
+
+
+def filter_images_node(state: ChatState):
+    images = state['images'] if state['images'] else []
+    user_query = state['query'] if state['query'] else ""
+    filtered_images = []
+    filter_images_prompt = f"""
+        You are an image filtering assistant. Your task is to filter out irrelevant or inappropriate images by looking at the alt text from a list based on the user's query.
+        
+        NOTE:
+        - response MUST be in JSON format. key should be 'images' and each Dict has "url" and "alt" keys.
+        - If no images are relevant, return an empty list.
+        - DO NOT return any images that are not relevant to the user's query.
+        
+        User query: "{user_query}
+        
+        Images: // image url and image alt text
+        {images}
+    """
+    llm = make_chat_model(temperature=0)
+    if USE_OPENAI:
+        structured_llm = ChatOpenAI(
+            model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+            temperature=0,
+            model_kwargs={"response_format": IMG_RESPONSE_SCHEMA},
+        )
+        response = structured_llm.invoke(filter_images_prompt)
+        img_llm_response = response.model_dump()
+        img_load = json.loads(img_llm_response['content'])
+        filtered_images = img_load.get("images", [])
+    else:
+        # fall back to the standard llm; parse JSON manually / with Pydantic
+        structured_llm = llm.with_structured_output(ImgResponse)
+        response = structured_llm.invoke(filter_images_prompt)
+        filtered_images = response.images
+
+    print(f"Raw response from LLM for image filtering: {filtered_images}")
+
+    return {
+        "images": filtered_images
+    }
+
+
+def route_after_guardrails(state: ChatState) -> str:
+    guard_info = state.get("meta", {}).get("guard", {})
+    if guard_info.get("blocked"):
+        return "blocked"
+    return "query_enhancer"
 
 
 # -------------------------------
 # Build the graph
 # -------------------------------
 workflow = StateGraph(ChatState)
-workflow.add_node("query", query_from_db)
+workflow.add_node("guardrails", guardrails_node)
+workflow.add_node("query_enhancer", query_enhancer_node)
+workflow.add_node("router", query_from_db)
+workflow.add_node("filter_images", filter_images_node)
+workflow.add_node("validate_response", validate_response_node)
 
-workflow.add_edge(START, "query")
-workflow.add_edge("query", END)
-
+workflow.add_edge(START, "guardrails")
+workflow.add_conditional_edges("guardrails", route_after_guardrails,
+                               {"query_enhancer": "query_enhancer", "blocked": END})
+workflow.add_edge("query_enhancer", "router")
+workflow.add_edge("router", "filter_images")
+workflow.add_edge("filter_images", "validate_response")
+workflow.add_edge("validate_response", END)
+#
 # -------------------------------
 # Persistence (SQLite checkpointer)
 # -------------------------------
@@ -563,7 +1001,7 @@ async def chat_completion(chat_request: ChatRequest, req: Request):
 
     response: ChatState = await agent_app.ainvoke({"query": user_query}, config=config)
     print(f"Response after workflow done: {response}")
-    return response['response']
+    return response
 
 
 if __name__ == "__main__":
