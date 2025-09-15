@@ -25,6 +25,7 @@ from pymilvus import (
 )
 from fastapi.middleware.cors import CORSMiddleware
 import requests
+from langgraph.prebuilt import create_react_agent
 
 DIM = 1024  # bge-m3
 
@@ -929,6 +930,55 @@ def filter_images_node(state: ChatState):
     }
 
 
+@tool
+def query_vector_store_tool(query: str) -> tuple[Any,Any,Any]:
+    """
+    Tool to query the vector store and return relevant information.
+
+    Args:
+        query (str): The user query to search in the vector store.
+
+    returns:
+        str: The relevant information retrieved from the vector store.
+        List[Dict[str, str]]: List of source metadata with title and URL.
+        List[Dict[str, str]]: List of relevant images with URL and alt text.
+    """
+    parent_collection, child_collection = db_connection()
+    search_results = search_rerank_expand(
+        query=query,
+        child_col=child_collection,
+        parent_col=parent_collection,
+        initial_limit=64,
+        top_k_parents=1,
+        index_kind="IVF_FLAT",
+    )
+    print(f"Tool Query: {query}")
+    # extract context and images from search results
+    filtered_data = build_context_and_assets(search_results)
+    print(f"Tool Context: {filtered_data['context']}")
+    return filtered_data['context'], filtered_data['metadata'], filtered_data['images']
+
+
+def router_node(state: ChatState):
+    """ This nodes uses LLM to create a response based on user query using tools"""
+    messages = state['query'] if state['query'] else ""
+    user_query = ""
+    system_prompt = ''
+    # agent tools
+    tools = [query_vector_store_tool]
+    # Extract the latest user message
+    for msg in messages:
+        if msg.type == "human":
+            user_query = msg.content
+
+    agent = create_react_agent(
+        model=make_chat_model(temperature=0),
+        tools=tools,
+        prompt="You are a helpful assistant"
+
+    )
+
+
 def route_after_guardrails(state: ChatState) -> str:
     guard_info = state.get("meta", {}).get("guard", {})
     if guard_info.get("blocked"):
@@ -968,7 +1018,7 @@ agent_app = workflow.compile(checkpointer=checkpointer)
 # -------------------------------
 # FastAPI application
 # -------------------------------
-app = FastAPI(title="LangGraph Chatbot with Memory & Workflow")
+app = FastAPI(title="Calibo Chatbot")
 
 app.add_middleware(
     CORSMiddleware,

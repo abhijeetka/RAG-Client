@@ -1,7 +1,14 @@
+import os
+
 import streamlit as st
 import requests
+#from dotenv import load_dotenv
 
-CHAT_SERVER = 'http://localhost:9090'
+#load_dotenv()
+
+#CHAT_SERVER = os.getenv('CHAT_SERVER', 'http://localhost:9090')
+CHAT_SERVER = "http://localhost:9090"
+
 
 st.title("Calibo Chatbot")
 #
